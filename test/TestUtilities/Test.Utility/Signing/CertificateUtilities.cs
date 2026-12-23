@@ -46,7 +46,24 @@ namespace Test.Utility.Signing
 
             var privateKeyParameters = (RsaPrivateCrtKeyParameters)keyPair.Private;
 #if IS_DESKTOP
-            RSA privateKey = DotNetUtilities.ToRSA(privateKeyParameters);
+            RSA privateKey;
+
+            try
+            {
+                privateKey = DotNetUtilities.ToRSA(privateKeyParameters);
+            }
+            catch (CryptographicException)
+            {
+                // The default key store is in the user profile, which is not loaded on a build agent.
+                // The container needs a name, or the key is gone before the certificate can sign with it.
+                var machineKeyStore = new CspParameters
+                {
+                    KeyContainerName = Guid.NewGuid().ToString(),
+                    Flags = CspProviderFlags.UseMachineKeyStore
+                };
+
+                privateKey = DotNetUtilities.ToRSA(privateKeyParameters, machineKeyStore);
+            }
 
             var certificate = new X509Certificate2(bcCertificate.GetEncoded());
 
