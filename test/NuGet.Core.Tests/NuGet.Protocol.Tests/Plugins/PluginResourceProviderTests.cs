@@ -221,6 +221,10 @@ namespace NuGet.Protocol.Plugins.Tests
             provider.Setup(x => x.TryCreate(It.IsAny<SourceRepository>(), It.IsAny<CancellationToken>()))
                 .Returns(Task.FromResult(tryCreateResult));
 
+            // The library calls this overload when resolving resources.
+            provider.Setup(x => x.TryCreate(It.IsAny<SourceRepository>(), It.IsAny<SourceCacheContext>(), It.IsAny<CancellationToken>()))
+                .Returns(Task.FromResult(tryCreateResult));
+
             return new SourceRepository(packageSource, new[] { provider.Object });
         }
 

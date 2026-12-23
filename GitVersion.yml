@@ -1,0 +1,16 @@
+next-version: 3.7.0
+assembly-versioning-scheme: MajorMinorPatch
+branches:
+  main:
+    increment: Minor
+    regex: '^(master|main)$'
+    tag: beta
+    source-branches: []
+continuous-delivery-fallback-tag: alpha
+increment: Minor
+mode: ContinuousDeployment
+ignore:
+  sha: []
+  # Skips NuGet's own tags, such as 6.3.0.89, which are older than Chocolatey's first tag
+  commits-before: 2023-01-01T00:00:00
+merge-message-formats: {}

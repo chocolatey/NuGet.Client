@@ -8,6 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 using NuGet.Configuration;
 using NuGet.Protocol.Core.Types;
 using NuGet.Test.Utility;
+using Test.Utility.Signing;
 using Xunit;
 
 namespace NuGet.Protocol.Tests
@@ -40,7 +41,7 @@ namespace NuGet.Protocol.Tests
             var end = start.AddYears(1);
             var cert = request.CreateSelfSigned(start, end);
             var data = cert.Export(X509ContentType.Pfx);
-            return new X509Certificate2(data);
+            return SigningTestUtility.ImportCertificate(data);
         }
     }
 }

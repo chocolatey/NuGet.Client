@@ -19,7 +19,6 @@
 
     <!-- ** Change for each new preview/rc -->
     <!-- Check the VS schedule and manually enter a preview number here that makes sense. -->
-    <ReleaseLabel Condition=" '$(ReleaseLabel)' == '' ">rc</ReleaseLabel>
 
     <IsEscrowMode>true</IsEscrowMode>
 
@@ -73,7 +72,7 @@
     <!-- //////////////////////////////////////////////////////////
          // End - Chocolatey Specific Modification
          ////////////////////////////////////////////////////////// -->
-    <Copyright>&#169; Microsoft Corporation. All rights reserved.</Copyright>
+    <Copyright>Copyright &#169; Chocolatey Software, Inc. Copyright &#169; Microsoft Corporation. All rights reserved.</Copyright>
     <Serviceable>true</Serviceable>
     <!-- //////////////////////////////////////////////////////////
          // Start - Chocolatey Specific Modification
@@ -88,11 +87,17 @@
     <!-- //////////////////////////////////////////////////////////
          // Start - Chocolatey Specific Modification
          ////////////////////////////////////////////////////////// -->
-    <NUGET_PFX_PATH>$(MSBuildThisFileDirectory)..\keys\chocolatey.snk</NUGET_PFX_PATH>
-    <MS_PFX_PATH>$(MSBuildThisFileDirectory)..\keys\chocolatey.snk</MS_PFX_PATH>
+    <NUGET_PFX_PATH>$(MSBuildThisFileDirectory)..\chocolatey.snk</NUGET_PFX_PATH>
+    <MS_PFX_PATH>$(MSBuildThisFileDirectory)..\chocolatey.snk</MS_PFX_PATH>
     <!-- //////////////////////////////////////////////////////////
          // End - Chocolatey Specific Modification
          ////////////////////////////////////////////////////////// -->
+  </PropertyGroup>
+
+  <!-- Chocolatey: TeamCity puts the official key on disk and sets this variable -->
+  <PropertyGroup Condition=" '$(CHOCOLATEY_OFFICIAL_KEY)' != '' AND Exists('$(CHOCOLATEY_OFFICIAL_KEY)') ">
+    <NUGET_PFX_PATH>$(CHOCOLATEY_OFFICIAL_KEY)</NUGET_PFX_PATH>
+    <MS_PFX_PATH>$(CHOCOLATEY_OFFICIAL_KEY)</MS_PFX_PATH>
   </PropertyGroup>
 
   <Target Name="GetSemanticVersion">

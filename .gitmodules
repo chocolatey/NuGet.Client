@@ -6,6 +6,3 @@
 	path = submodules/Common
 	url = https://github.com/aspnet/Common.git
 	branch = NuGet/SubModuleIntegration
-[submodule "submodules/NuGet.Build.Localization"]
-	path = submodules/NuGet.Build.Localization
-	url = https://github.com/NuGet/NuGet.Build.Localization.git

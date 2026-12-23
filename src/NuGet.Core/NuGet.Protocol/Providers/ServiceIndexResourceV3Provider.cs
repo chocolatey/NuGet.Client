@@ -88,7 +88,11 @@ namespace NuGet.Protocol
         //////////////////////////////////////////////////////////
         // Start - Chocolatey Specific Modification
         //////////////////////////////////////////////////////////
-                            index = await GetServiceIndexResourceV3(source, utcNow, NullLogger.Instance, cacheContext, token);
+                            // Callers without a cache context pass null, so create one for this request.
+                            using (var defaultCacheContext = cacheContext == null ? new SourceCacheContext() : null)
+                            {
+                                index = await GetServiceIndexResourceV3(source, utcNow, NullLogger.Instance, cacheContext ?? defaultCacheContext, token);
+                            }
         //////////////////////////////////////////////////////////
         // End - Chocolatey Specific Modification
         //////////////////////////////////////////////////////////

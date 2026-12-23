@@ -93,6 +93,7 @@
         <PackageReference Update="Microsoft.Build.Runtime" Version="$(MicrosoftBuildPackageVersion)" />
         <PackageReference Update="Microsoft.CSharp" Version="$(SystemPackagesVersion)" />
         <PackageReference Update="Microsoft.CodeAnalysis" Version="3.0.0" />
+        <PackageReference Update="coverlet.msbuild" Version="6.0.4" />
         <PackageReference Update="Microsoft.CodeAnalysis.Build.Tasks" Version="3.0.0-dev-61717-03" />
         <PackageReference Update="Microsoft.CodeAnalysis.CSharp" Version="3.0.0-dev-61717-03" />
         <PackageReference Update="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="3.0.0" />
@@ -114,6 +115,7 @@
         <PackageReference Update="System.Text.Encoding.Extensions" Version="$(SystemPackagesVersion)" />
         <PackageReference Update="System.Threading" Version="$(SystemPackagesVersion)" />
         <PackageReference Update="System.Threading.Tasks" Version="$(SystemPackagesVersion)" />
+        <PackageReference Update="TeamCity.VSTest.TestAdapter" Version="1.0.41" />
         <PackageReference Update="xunit" Version="$(XunitVersion)" />
         <PackageReference Update="xunit.runner.visualstudio" Version="$(XunitVersion)" />
         <PackageReference Update="Xunit.StaFact" Version="1.0.37" />

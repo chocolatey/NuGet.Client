@@ -10,13 +10,16 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.runner.visualstudio" />
-    <PackageReference Include="xunit" />
     <PackageReference Include="Moq" />
     <PackageReference Include="FluentAssertions" />
   </ItemGroup>
 
   <PropertyGroup>
     <TestResultsDirectory>$(BuildCommonDirectory)TestResults\</TestResultsDirectory>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RunSettingsFilePath>$(BuildCommonDirectory)test.runsettings</RunSettingsFilePath>
   </PropertyGroup>
 
   <!-- Workaround for test projects not automatically creating binding redirects -->

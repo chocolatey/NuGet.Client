@@ -114,21 +114,6 @@ namespace NuGet.Test.Utility
             return null;
         }
 
-        public static string GetArtifactsDirectoryInRepo()
-        {
-            var repositoryRootDir = ParentDirectoryLookup()
-                .FirstOrDefault(d => Directory.Exists(Path.Combine(d.FullName, "artifacts")));
-
-            return Path.Combine(repositoryRootDir?.FullName, "artifacts");
-        }
-
-        public static string GetNuGetExeDirectoryInRepo()
-        {
-            var ArtifactDir = GetArtifactsDirectoryInRepo();
-
-            return Path.Combine(ArtifactDir, "VS15");
-        }
-
         public static bool DeleteRandomTestFolder(string randomTestPath)
         {
             // Avoid cleaning up test folders if 
