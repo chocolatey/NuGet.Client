@@ -55,6 +55,24 @@
     <NoWarn Condition="'$(DotNetBuildFromSource)' == 'true'">$(NoWarn);CS1998;CA1416;CS0618;CS1574</NoWarn>
   </PropertyGroup>
 
+  <!--
+    ============================================================
+    Start Chocolatey Specific Modification
+    ============================================================
+  -->
+  <!-- Chocolatey CLI only consumes net472, so do not build or test for
+       the .NET Core frameworks, which are out of support. -->
+  <PropertyGroup Condition=" '$(ChocolateyBuild)' == 'true' ">
+    <TargetFrameworksExe>$(NETFXTargetFramework)</TargetFrameworksExe>
+    <TargetFrameworksExeForSigning>$(NETFXTargetFramework)</TargetFrameworksExeForSigning>
+    <TargetFrameworksLibraryForSigning>$(TargetFrameworksLibrary)</TargetFrameworksLibraryForSigning>
+  </PropertyGroup>
+  <!--
+    ============================================================
+    End Chocolatey Specific Modification
+    ============================================================
+  -->
+
   <!-- Defaults -->
   <PropertyGroup>
     <TreatWarningsAsErrors Condition=" '$(TreatWarningsAsErrors)' == '' ">true</TreatWarningsAsErrors>
