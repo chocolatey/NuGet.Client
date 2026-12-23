@@ -15,6 +15,50 @@ namespace NuGet.Core.FuncTest
 {
     public class ConcurrencyUtilitiesTests
     {
+        //////////////////////////////////////////////////////////
+        // Start - Chocolatey Specific Modification
+        //////////////////////////////////////////////////////////
+
+        [Fact]
+        public async Task ConcurrencyUtilities_LockDirectoryDoesNotAffectOtherOperations()
+        {
+            // Arrange
+            using (var lockDirectory = TestDirectory.Create())
+            using (var testDirectory = TestDirectory.Create())
+            {
+                var entered = new TaskCompletionSource<bool>();
+                var release = new TaskCompletionSource<bool>();
+
+                var first = ConcurrencyUtilities.ExecuteWithFileLockedAsync(
+                    Path.Combine(testDirectory, "first"),
+                    async token =>
+                    {
+                        entered.SetResult(true);
+                        return await release.Task;
+                    },
+                    CancellationToken.None,
+                    lockDirectory.Path);
+
+                await entered.Task;
+
+                // Act
+                var lockFiles = await ConcurrencyUtilities.ExecuteWithFileLockedAsync(
+                    Path.Combine(testDirectory, "second"),
+                    token => Task.FromResult(Directory.GetFiles(lockDirectory)),
+                    CancellationToken.None);
+
+                release.SetResult(true);
+                await first;
+
+                // Assert
+                Assert.Single(lockFiles);
+            }
+        }
+
+        //////////////////////////////////////////////////////////
+        // End - Chocolatey Specific Modification
+        //////////////////////////////////////////////////////////
+
         [Fact]
         public async Task ConcurrencyUtilities_LockStressSynchronous()
         {
