@@ -65,7 +65,17 @@ namespace NuGet.Test
                 ResolutionContext = new ResolutionContext()
             };
 
-            var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+            //////////////////////////////////////////////////////////
+            // Start - Chocolatey Specific Modification
+            //////////////////////////////////////////////////////////
+
+            // The source only fails once this token is cancelled. Allow enough time
+            // for a busy build agent to reach the source first.
+            var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(5000));
+
+            //////////////////////////////////////////////////////////
+            // End - Chocolatey Specific Modification
+            //////////////////////////////////////////////////////////
 
             // Act and Assert
             await Assert.ThrowsAsync(typeof(InvalidOperationException), async () =>
