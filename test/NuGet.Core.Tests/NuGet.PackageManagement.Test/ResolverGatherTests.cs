@@ -65,7 +65,17 @@ namespace NuGet.Test
                 ResolutionContext = new ResolutionContext()
             };
 
-            var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+            //////////////////////////////////////////////////////////
+            // Start - Chocolatey Specific Modification
+            //////////////////////////////////////////////////////////
+
+            // The source only fails once this token is cancelled. Allow enough time
+            // for a busy build agent to reach the source first.
+            var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(5000));
+
+            //////////////////////////////////////////////////////////
+            // End - Chocolatey Specific Modification
+            //////////////////////////////////////////////////////////
 
             // Act and Assert
             await Assert.ThrowsAsync(typeof(InvalidOperationException), async () =>
@@ -1639,6 +1649,19 @@ namespace NuGet.Test
             Exception = ex;
         }
 
+        //////////////////////////////////////////////////////////
+        // Start - Chocolatey Specific Modification
+        //////////////////////////////////////////////////////////
+
+        public override Task<Tuple<bool, INuGetResource>> TryCreate(SourceRepository source, SourceCacheContext cacheContext, CancellationToken token)
+        {
+            return TryCreate(source, token);
+        }
+
+        //////////////////////////////////////////////////////////
+        // End - Chocolatey Specific Modification
+        //////////////////////////////////////////////////////////
+
         public override Task<Tuple<bool, INuGetResource>> TryCreate(SourceRepository source, CancellationToken token)
         {
             var nuGetResource = new TestThrowingDependencyInfo(source, Exception);
@@ -1653,6 +1676,19 @@ namespace NuGet.Test
         {
 
         }
+
+        //////////////////////////////////////////////////////////
+        // Start - Chocolatey Specific Modification
+        //////////////////////////////////////////////////////////
+
+        public override Task<Tuple<bool, INuGetResource>> TryCreate(SourceRepository source, SourceCacheContext cacheContext, CancellationToken token)
+        {
+            return TryCreate(source, token);
+        }
+
+        //////////////////////////////////////////////////////////
+        // End - Chocolatey Specific Modification
+        //////////////////////////////////////////////////////////
 
         public override Task<Tuple<bool, INuGetResource>> TryCreate(SourceRepository source, CancellationToken token)
         {

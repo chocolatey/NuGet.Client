@@ -458,7 +458,23 @@ namespace Test.Utility.Signing
                 }
             }
 
-            return new X509Certificate2(certResult.Export(X509ContentType.Pkcs12), password: (string)null, keyStorageFlags: X509KeyStorageFlags.Exportable);
+            return ImportCertificate(certResult.Export(X509ContentType.Pkcs12), password: null, keyStorageFlags: X509KeyStorageFlags.Exportable);
+        }
+
+        /// <summary>
+        /// Imports a certificate, falling back to the machine key store when the default import fails.
+        /// The default fails for an account whose user profile is not loaded, as on a build agent.
+        /// </summary>
+        public static X509Certificate2 ImportCertificate(byte[] data, string password = null, X509KeyStorageFlags keyStorageFlags = X509KeyStorageFlags.DefaultKeySet)
+        {
+            try
+            {
+                return new X509Certificate2(data, password, keyStorageFlags);
+            }
+            catch (CryptographicException)
+            {
+                return new X509Certificate2(data, password, keyStorageFlags | X509KeyStorageFlags.MachineKeySet);
+            }
         }
 
         private static RSASignaturePadding ToPadding(this RSASignaturePaddingMode mode)
@@ -497,7 +513,7 @@ namespace Test.Utility.Signing
 
             var certResult = request.CreateSelfSigned(notBefore: DateTime.UtcNow.Subtract(TimeSpan.FromHours(1)), notAfter: DateTime.UtcNow.Add(TimeSpan.FromHours(1)));
 
-            return new X509Certificate2(certResult.Export(X509ContentType.Pkcs12), password: (string)null, keyStorageFlags: X509KeyStorageFlags.Exportable);
+            return ImportCertificate(certResult.Export(X509ContentType.Pkcs12), password: null, keyStorageFlags: X509KeyStorageFlags.Exportable);
         }
 
         public static X509Certificate2 GenerateCertificate(
@@ -534,7 +550,7 @@ namespace Test.Utility.Signing
             using (var temp = request.Create(issuerDN, generator, notBefore, notAfter, serialNumber))
             {
                 var certResult = temp.CopyWithPrivateKey(algorithm);
-                return new X509Certificate2(certResult.Export(X509ContentType.Pkcs12), password: (string)null, keyStorageFlags: X509KeyStorageFlags.Exportable);
+                return ImportCertificate(certResult.Export(X509ContentType.Pkcs12), password: null, keyStorageFlags: X509KeyStorageFlags.Exportable);
             }
         }
 
@@ -571,7 +587,7 @@ namespace Test.Utility.Signing
                 var now = DateTime.UtcNow;
                 var certResult = request.CreateSelfSigned(notBefore: now, notAfter: now.AddHours(1));
 
-                return new X509Certificate2(certResult.Export(X509ContentType.Pkcs12), password: (string)null, keyStorageFlags: X509KeyStorageFlags.Exportable);
+                return ImportCertificate(certResult.Export(X509ContentType.Pkcs12), password: null, keyStorageFlags: X509KeyStorageFlags.Exportable);
             }
         }
 

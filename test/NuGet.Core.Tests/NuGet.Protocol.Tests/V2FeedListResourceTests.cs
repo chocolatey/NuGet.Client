@@ -268,7 +268,7 @@ namespace NuGet.Protocol.Tests
             var responses = new Dictionary<string, string>();
 
             responses.Add(
-                serviceAddress + "/Search()?$orderby=Id&searchTerm='NuGet.Exe'&targetFramework=''" +
+                serviceAddress + "/Search()?$orderby=Id,Version%20desc&searchTerm='NuGet.Exe'&targetFramework=''" +
                 "&includePrerelease=true&$skip=0&$top=30&semVerLevel=2.0.0",
                 ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.NuGetExeSearch.xml", GetType()));
             responses.Add(serviceAddress, string.Empty);
@@ -315,11 +315,11 @@ namespace NuGet.Protocol.Tests
             var responses = new Dictionary<string, string>();
 
             responses.Add(
-                serviceAddress + "/Search()?$orderby=Id&searchTerm='Windows.AzureStorage'&targetFramework=''" +
+                serviceAddress + "/Search()?$orderby=Id,Version%20desc&searchTerm='Windows.AzureStorage'&targetFramework=''" +
                 "&includePrerelease=true&$skip=0&$top=30&semVerLevel=2.0.0",
                 ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.WindowsAzureStorageSearchPackage30Entries.xml", GetType()));
             responses.Add(
-                serviceAddress + "/Search()?$orderby=Id&searchTerm='Windows.AzureStorage'&targetFramework=''" +
+                serviceAddress + "/Search()?$orderby=Id,Version%20desc&searchTerm='Windows.AzureStorage'&targetFramework=''" +
                 "&includePrerelease=true&$skip=30&$top=30&semVerLevel=2.0.0",
                 ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.WindowsAzureStorageSearchPackage17Entries.xml", GetType()));
             responses.Add(serviceAddress, string.Empty);
@@ -367,11 +367,11 @@ namespace NuGet.Protocol.Tests
             var responses = new Dictionary<string, string>();
 
             responses.Add(
-                serviceAddress + "/Search()?$orderby=Id&searchTerm='Windows.AzureStorage'&targetFramework=''" +
+                serviceAddress + "/Search()?$orderby=Id,Version%20desc&searchTerm='Windows.AzureStorage'&targetFramework=''" +
                 "&includePrerelease=false&$skip=0&$top=30&semVerLevel=2.0.0",
                 ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.WindowsAzureStorageSearchPackage30Entries.xml", GetType()));
             responses.Add(
-                serviceAddress + "/Search()?$orderby=Id&searchTerm='Windows.AzureStorage'&targetFramework=''" +
+                serviceAddress + "/Search()?$orderby=Id,Version%20desc&searchTerm='Windows.AzureStorage'&targetFramework=''" +
                 "&includePrerelease=false&$skip=30&$top=30&semVerLevel=2.0.0",
                 ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.WindowsAzureStorageSearchPackage17Entries.xml", GetType()));
             responses.Add(serviceAddress, string.Empty);
@@ -418,7 +418,7 @@ namespace NuGet.Protocol.Tests
             var responses = new Dictionary<string, string>();
 
             responses.Add(
-                serviceAddress + "/Search()?$orderby=Id&searchTerm='afine'" +
+                serviceAddress + "/Search()?$orderby=Id,Version%20desc&searchTerm='afine'" +
                 "&targetFramework=''&includePrerelease=false&$skip=0&$top=30&semVerLevel=2.0.0",
                 ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.SearchV2WithDuplicateBesidesVersion.xml", GetType()));
             responses.Add(serviceAddress, string.Empty);

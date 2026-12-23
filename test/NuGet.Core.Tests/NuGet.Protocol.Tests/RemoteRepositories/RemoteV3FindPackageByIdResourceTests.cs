@@ -629,6 +629,11 @@ namespace NuGet.Protocol.Tests
                         x => x.TryCreate(It.IsNotIn<SourceRepository>(), It.IsAny<CancellationToken>()))
                     .ReturnsAsync(new Tuple<bool, INuGetResource>(true, dependencyInfoResource.Object));
 
+                // The library calls this overload when resolving resources.
+                dependencyInfoResourceProvider.Setup(
+                        x => x.TryCreate(It.IsNotIn<SourceRepository>(), It.IsAny<SourceCacheContext>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(new Tuple<bool, INuGetResource>(true, dependencyInfoResource.Object));
+
                 var sourceRepository = new SourceRepository(
                     packageSource,
                     new[] { dependencyInfoResourceProvider.Object });

@@ -31,27 +31,19 @@ namespace NuGet.Common
         // Start - Chocolatey Specific Modification
         //////////////////////////////////////////////////////////
 
+        // Overrides BasePath for one operation, and anything it calls, without
+        // affecting operations running at the same time.
+        private static readonly AsyncLocal<string> LockDirectoryOverride = new AsyncLocal<string>();
+
         public async static Task<T> ExecuteWithFileLockedAsync<T>(string filePath,
             Func<CancellationToken, Task<T>> action,
             CancellationToken token,
             string lockFileDirectoryPath)
         {
-            // We use the field here, as the BasePath variable
-            // will try to create a lock file, even if the path is not writable by the current user.
-            string originalBasePath = _basePath;
+            // An AsyncLocal value set here is not seen by the caller of this method.
+            LockDirectoryOverride.Value = lockFileDirectoryPath;
 
-            BasePath = lockFileDirectoryPath;
-
-            try
-            {
-                var result = await ExecuteWithFileLockedAsync(filePath, action, token);
-
-                return result;
-            }
-            finally
-            {
-                BasePath = originalBasePath;
-            }
+            return await ExecuteWithFileLockedAsync(filePath, action, token);
         }
 
         //////////////////////////////////////////////////////////
@@ -102,7 +94,13 @@ namespace NuGet.Common
                             {
                                 if (string.IsNullOrEmpty(lockPath))
                                 {
-                                    lockPath = BasePath;
+                                    //////////////////////////////////////////////////////////
+                                    // Start - Chocolatey Specific Modification
+                                    //////////////////////////////////////////////////////////
+                                    lockPath = LockDirectoryOverride.Value ?? BasePath;
+                                    //////////////////////////////////////////////////////////
+                                    // End - Chocolatey Specific Modification
+                                    //////////////////////////////////////////////////////////
                                 }
 
                                 var message = string.Format(
@@ -188,7 +186,13 @@ namespace NuGet.Common
                             {
                                 if (string.IsNullOrEmpty(lockPath))
                                 {
-                                    lockPath = BasePath;
+                                    //////////////////////////////////////////////////////////
+                                    // Start - Chocolatey Specific Modification
+                                    //////////////////////////////////////////////////////////
+                                    lockPath = LockDirectoryOverride.Value ?? BasePath;
+                                    //////////////////////////////////////////////////////////
+                                    // End - Chocolatey Specific Modification
+                                    //////////////////////////////////////////////////////////
                                 }
 
                                 var message = string.Format(
@@ -262,28 +266,23 @@ namespace NuGet.Common
 
                 return _basePath;
             }
-
-            //////////////////////////////////////////////////////////
-            // Start - Chocolatey Specific Modification
-            //////////////////////////////////////////////////////////
-
-            set
-            {
-                _basePath = value;
-            }
-
-            //////////////////////////////////////////////////////////
-            // End - Chocolatey Specific Modification
-            //////////////////////////////////////////////////////////
         }
 
         private static string FileLockPath(string filePath)
         {
             // In case the directory was cleaned up, we can choose to fix it (at a cost of another roundtrip to disk
             // or fail, starting with the more expensive path, and we might have to get rid of it if it becomes too hot.
-            Directory.CreateDirectory(BasePath);
+            //////////////////////////////////////////////////////////
+            // Start - Chocolatey Specific Modification
+            //////////////////////////////////////////////////////////
+            var lockDirectory = LockDirectoryOverride.Value ?? BasePath;
 
-            return Path.Combine(BasePath, FilePathToLockName(filePath));
+            Directory.CreateDirectory(lockDirectory);
+
+            return Path.Combine(lockDirectory, FilePathToLockName(filePath));
+            //////////////////////////////////////////////////////////
+            // End - Chocolatey Specific Modification
+            //////////////////////////////////////////////////////////
         }
 
         private static string FilePathToLockName(string filePath)
