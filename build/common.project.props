@@ -225,7 +225,17 @@
   </PropertyGroup>
 
   <!-- Find all test projects  -->
-  <ItemGroup Condition=" '$(IsXPlat)' != 'true' ">
+  <!--
+    ============================================================
+    Start Chocolatey Specific Modification
+    ============================================================
+  -->
+  <ItemGroup Condition=" '$(IsXPlat)' != 'true' AND '$(ChocolateyBuild)' != 'true' ">
+  <!--
+    ============================================================
+    End Chocolatey Specific Modification
+    ============================================================
+  -->
     <CoreUnitTestProjects Include="$(RepositoryRootDirectory)test\NuGet.Core.Tests\*\*.csproj"
                           Exclude="$(RepositoryRootDirectory)test\NuGet.Core.Tests\NuGet.PackageManagement.Test\*.csproj"/>
     <VSUnitTestProjects Include="$(RepositoryRootDirectory)test\NuGet.Clients.Tests\*\*.csproj"
@@ -314,6 +324,12 @@
     <CoreFuncTestProjects Include="$(RepositoryRootDirectory)test\NuGet.Core.FuncTests\NuGet.Commands.FuncTest\NuGet.Commands.FuncTest.csproj;
                                    $(RepositoryRootDirectory)test\NuGet.Core.FuncTests\NuGet.Packaging.FuncTest\NuGet.Packaging.FuncTest.csproj;
                                    $(RepositoryRootDirectory)test\NuGet.Core.FuncTests\NuGet.Protocol.FuncTest\NuGet.Protocol.FuncTest.csproj" />
+
+    <SolutionProjects Include="$(RepositoryRootDirectory)test\TestUtilities\Test.Utility\Test.Utility.csproj;
+                               $(RepositoryRootDirectory)test\TestExtensions\TestablePlugin\TestablePlugin.csproj;
+                               @(CoreUnitTestProjects);
+                               @(CoreFuncTestProjects)"
+                      Condition=" '$(ExcludeTestProjects)' != 'true' " />
   </ItemGroup>
 
   <!--

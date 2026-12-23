@@ -35,9 +35,6 @@ using NuGet.Protocol.Core.Types;
 using NuGet.Resolver;
 using NuGet.Test.Utility;
 using NuGet.Versioning;
-#if IS_DESKTOP
-using NuGet.VisualStudio;
-#endif
 using Test.Utility;
 using Xunit;
 using Xunit.Abstractions;
@@ -6243,7 +6240,7 @@ namespace NuGet.Test
                 .Callback<TelemetryEvent>(x => telemetryEvents.Enqueue(x));
 
             var nugetProjectContext = new TestNuGetProjectContext();
-            var telemetryService = new NuGetVSTelemetryService(telemetrySession.Object);
+            var telemetryService = new TestNuGetTelemetryService(telemetrySession.Object);
             TelemetryActivity.NuGetTelemetryService = telemetryService;
 
             // Create Package Manager
@@ -6290,7 +6287,7 @@ namespace NuGet.Test
                 .Callback<TelemetryEvent>(x => telemetryEvents.Enqueue(x));
 
             var nugetProjectContext = new TestNuGetProjectContext();
-            var telemetryService = new NuGetVSTelemetryService(telemetrySession.Object);
+            var telemetryService = new TestNuGetTelemetryService(telemetrySession.Object);
 
             TelemetryActivity.NuGetTelemetryService = telemetryService;
 
@@ -6347,7 +6344,7 @@ namespace NuGet.Test
                 .Callback<TelemetryEvent>(x => telemetryEvents.Enqueue(x));
 
             var nugetProjectContext = new TestNuGetProjectContext();
-            var telemetryService = new NuGetVSTelemetryService(telemetrySession.Object);
+            var telemetryService = new TestNuGetTelemetryService(telemetrySession.Object);
             TelemetryActivity.NuGetTelemetryService = telemetryService;
 
             // Create Package Manager
@@ -6416,7 +6413,7 @@ namespace NuGet.Test
                 .Callback<TelemetryEvent>(x => telemetryEvents.Enqueue(x));
 
             var nugetProjectContext = new TestNuGetProjectContext();
-            var telemetryService = new NuGetVSTelemetryService(telemetrySession.Object);
+            var telemetryService = new TestNuGetTelemetryService(telemetrySession.Object);
             TelemetryActivity.NuGetTelemetryService = telemetryService;
 
             // Create Package Manager
@@ -6488,7 +6485,7 @@ namespace NuGet.Test
                 .Callback<TelemetryEvent>(x => telemetryEvents.Enqueue(x));
 
             var nugetProjectContext = new TestNuGetProjectContext();
-            var telemetryService = new TestNuGetVSTelemetryService(telemetrySession.Object, _logger);
+            var telemetryService = new TestNuGetTelemetryService(telemetrySession.Object, _logger);
             TelemetryActivity.NuGetTelemetryService = telemetryService;
 
             // Create Package Manager
@@ -6576,7 +6573,7 @@ namespace NuGet.Test
                 .Callback<TelemetryEvent>(x => telemetryEvents.Enqueue(x));
 
             var nugetProjectContext = new TestNuGetProjectContext();
-            var telemetryService = new TestNuGetVSTelemetryService(telemetrySession.Object, _logger);
+            var telemetryService = new TestNuGetTelemetryService(telemetrySession.Object, _logger);
             TelemetryActivity.NuGetTelemetryService = telemetryService;
 
             // Create Package Manager
@@ -6669,7 +6666,7 @@ namespace NuGet.Test
                 .Callback<TelemetryEvent>(x => telemetryEvents.Enqueue(x));
 
             var nugetProjectContext = new TestNuGetProjectContext();
-            var telemetryService = new NuGetVSTelemetryService(telemetrySession.Object);
+            var telemetryService = new TestNuGetTelemetryService(telemetrySession.Object);
             TelemetryActivity.NuGetTelemetryService = telemetryService;
 
             // Create Package Manager
@@ -6714,7 +6711,7 @@ namespace NuGet.Test
                 .Callback<TelemetryEvent>(x => telemetryEvents.Enqueue(x));
 
             var nugetProjectContext = new TestNuGetProjectContext();
-            var telemetryService = new NuGetVSTelemetryService(telemetrySession.Object);
+            var telemetryService = new TestNuGetTelemetryService(telemetrySession.Object);
             TelemetryActivity.NuGetTelemetryService = telemetryService;
 
             // Create Package Manager
@@ -6769,7 +6766,7 @@ namespace NuGet.Test
                 .Callback<TelemetryEvent>(x => telemetryEvents.Enqueue(x));
 
             var nugetProjectContext = new TestNuGetProjectContext();
-            var telemetryService = new NuGetVSTelemetryService(telemetrySession.Object);
+            var telemetryService = new TestNuGetTelemetryService(telemetrySession.Object);
             TelemetryActivity.NuGetTelemetryService = telemetryService;
 
             using (var settingsdir = TestDirectory.Create())
@@ -7999,39 +7996,56 @@ namespace NuGet.Test
         }
 
 #if IS_DESKTOP
-        private class TestNuGetVSTelemetryService : NuGetVSTelemetryService
+        private class TestNuGetTelemetryService : INuGetTelemetryService
         {
             private ITelemetrySession _telemetrySession;
             private XunitLogger _logger;
 
-            public TestNuGetVSTelemetryService(ITelemetrySession telemetrySession, XunitLogger logger)
+            public TestNuGetTelemetryService(ITelemetrySession telemetrySession, XunitLogger logger = null)
             {
                 _telemetrySession = telemetrySession ?? throw new ArgumentNullException(nameof(telemetrySession));
-                _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+                _logger = logger;
             }
 
-            public override void EmitTelemetryEvent(TelemetryEvent telemetryData)
+            public void EmitTelemetryEvent(TelemetryEvent telemetryData)
             {
                 if (telemetryData == null)
                 {
                     throw new ArgumentNullException(nameof(telemetryData));
                 }
 
-                lock (_logger)
+                if (_logger != null)
                 {
-                    var operationId = telemetryData["OperationId"];
-                    var parentId = telemetryData["ParentId"];
+                    lock (_logger)
+                    {
+                        var operationId = telemetryData["OperationId"];
+                        var parentId = telemetryData["ParentId"];
 
-                    _logger.LogInformation("--------------------------");
-                    _logger.LogInformation($"Name: {telemetryData.Name}");
-                    _logger.LogInformation($"OperationId: {operationId}");
-                    _logger.LogInformation($"ParentId: {parentId}");
-                    _logger.LogInformation($"Json: {telemetryData.ToJson()}");
-                    _logger.LogInformation($"Stack: {Environment.StackTrace}");
-                    _logger.LogInformation("--------------------------");
+                        _logger.LogInformation("--------------------------");
+                        _logger.LogInformation($"Name: {telemetryData.Name}");
+                        _logger.LogInformation($"OperationId: {operationId}");
+                        _logger.LogInformation($"ParentId: {parentId}");
+                        _logger.LogInformation($"Json: {telemetryData.ToJson()}");
+                        _logger.LogInformation($"Stack: {Environment.StackTrace}");
+                        _logger.LogInformation("--------------------------");
+                    }
                 }
 
                 _telemetrySession.PostEvent(telemetryData);
+            }
+
+            public IDisposable StartActivity(string activityName)
+            {
+                return NullActivity.Instance;
+            }
+
+            private sealed class NullActivity : IDisposable
+            {
+                public static readonly NullActivity Instance = new NullActivity();
+
+                public void Dispose()
+                {
+                }
             }
         }
 #endif
