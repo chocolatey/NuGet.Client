@@ -70,6 +70,8 @@ object ChocolateyNugetClient : BuildType({
                     elseif ( ${'$'}branchName.StartsWith('pull') ) { ${'$'}releaseLabel = 'pr' }
 
                     .\build.ps1 -CI -ChocolateyBuild -BuildNumber %build.counter% -ReleaseLabel ${'$'}releaseLabel -BuildDate (Get-Date -Format "yyyyMMdd")
+
+                    exit ${'$'}LastExitCode
                 """.trimIndent()
             }
         }
