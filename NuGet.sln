@@ -29,37 +29,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{DE23D0
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{D1549653-9631-4E16-9967-55427174A0DC}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EndToEnd", "EndToEnd", "{A8F45E94-4CFD-478C-9FE2-8E6DEE7E0770}"
-	ProjectSection(SolutionItems) = preProject
-		test\EndToEnd\assert.ps1 = test\EndToEnd\assert.ps1
-		test\EndToEnd\nuget.assert.ps1 = test\EndToEnd\nuget.assert.ps1
-		test\EndToEnd\NuGet.Tests.psm1 = test\EndToEnd\NuGet.Tests.psm1
-		test\EndToEnd\utility.ps1 = test\EndToEnd\utility.ps1
-		test\EndToEnd\vs.ps1 = test\EndToEnd\vs.ps1
-	EndProjectSection
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "TestExtensions", "TestExtensions", "{23CEFC88-9365-4464-A517-700224ECA033}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{96255044-3776-439B-8496-C460DB9C4F97}"
-	ProjectSection(SolutionItems) = preProject
-		test\EndToEnd\tests\A-TopDownloadedPackages.ps1 = test\EndToEnd\tests\A-TopDownloadedPackages.ps1
-		test\EndToEnd\tests\BuildIntegratedTest.ps1 = test\EndToEnd\tests\BuildIntegratedTest.ps1
-		test\EndToEnd\tests\FindPackageTest.ps1 = test\EndToEnd\tests\FindPackageTest.ps1
-		test\EndToEnd\tests\GetPackageTest.ps1 = test\EndToEnd\tests\GetPackageTest.ps1
-		test\EndToEnd\tests\GetProjectTest.ps1 = test\EndToEnd\tests\GetProjectTest.ps1
-		test\EndToEnd\tests\install.ps1 = test\EndToEnd\tests\install.ps1
-		test\EndToEnd\tests\NetCoreProjectTests.ps1 = test\EndToEnd\tests\NetCoreProjectTests.ps1
-		test\EndToEnd\tests\OpenPackagePageTest.ps1 = test\EndToEnd\tests\OpenPackagePageTest.ps1
-		test\EndToEnd\tests\PackTest.ps1 = test\EndToEnd\tests\PackTest.ps1
-		test\EndToEnd\tests\ProjectRetargeting.ps1 = test\EndToEnd\tests\ProjectRetargeting.ps1
-		test\EndToEnd\tests\ServicesTest.ps1 = test\EndToEnd\tests\ServicesTest.ps1
-		test\EndToEnd\tests\Settings.ps1 = test\EndToEnd\tests\Settings.ps1
-		test\EndToEnd\tests\Silverlight.ps1 = test\EndToEnd\tests\Silverlight.ps1
-		test\EndToEnd\tests\sync.ps1 = test\EndToEnd\tests\sync.ps1
-		test\EndToEnd\tests\TabExpansionTest.ps1 = test\EndToEnd\tests\TabExpansionTest.ps1
-		test\EndToEnd\tests\uninstall.ps1 = test\EndToEnd\tests\uninstall.ps1
-		test\EndToEnd\tests\update.ps1 = test\EndToEnd\tests\update.ps1
-	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "TestUtilities", "TestUtilities", "{79266117-FEDD-45B3-B603-33A4B6E9F12F}"
 EndProject
@@ -270,9 +240,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{7323F93B-D141-4001-BB9E-7AF14031143E} = {D1549653-9631-4E16-9967-55427174A0DC}
 		{BB63CACA-866F-454F-BA4C-78B788D032BB} = {D1549653-9631-4E16-9967-55427174A0DC}
-		{A8F45E94-4CFD-478C-9FE2-8E6DEE7E0770} = {D1549653-9631-4E16-9967-55427174A0DC}
 		{23CEFC88-9365-4464-A517-700224ECA033} = {D1549653-9631-4E16-9967-55427174A0DC}
-		{96255044-3776-439B-8496-C460DB9C4F97} = {A8F45E94-4CFD-478C-9FE2-8E6DEE7E0770}
 		{79266117-FEDD-45B3-B603-33A4B6E9F12F} = {D1549653-9631-4E16-9967-55427174A0DC}
 		{506AF844-92E0-4404-BBFC-0AB073890A72} = {BD1946CE-5544-4F28-A04A-9C3D51113E1A}
 		{24E62AB7-64E4-4975-9417-883559D1BC19} = {506AF844-92E0-4404-BBFC-0AB073890A72}
