@@ -6,14 +6,16 @@ and are now a separate product that takes upstream changes.
 
 ## Building
 
-Run these from the root of the repository:
+The build uses source from two submodules, so fetch them once after cloning:
 
 ```powershell
-.\configure.ps1
+git submodule update --init
 ```
 
+Then build from the root of the repository:
+
 ```powershell
-.\build.ps1 -CI -ChocolateyBuild
+.\build.bat
 ```
 
 ## Public APIs

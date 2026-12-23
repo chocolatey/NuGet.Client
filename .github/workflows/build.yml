@@ -10,7 +10,27 @@ jobs:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v3
-    - name: Configure .Net and other dependencies
-      run: .\configure.ps1
+      with:
+        fetch-depth: 0
+        submodules: true
+    - name: Cache Tools
+      uses: actions/cache@v4
+      with:
+        path: tools
+        key: ${{ runner.os }}-tools-${{ hashFiles('recipe.cake') }}
+    - name: Install dotnet #needed for GitVersion
+      uses: actions/setup-dotnet@baa11fbfe1d6520db94683bd5c7a3818018e4309 # v5
+      with:
+        dotnet-version: |
+          5.0.x
     - name: Build
-      run: .\build.ps1 -CI -SkipUnitTest -ChocolateyBuild
+      shell: powershell
+      run: ./build.ps1 --verbosity=diagnostic --target=CI --testExecutionType=unit
+    - name: Upload Windows build results
+      uses: actions/upload-artifact@v4
+      # Always upload build results
+      if: ${{ always() }}
+      with:
+        name: windows-build-results
+        path: |
+          code_drop\Packages\NuGet\*.nupkg

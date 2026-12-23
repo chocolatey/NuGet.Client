@@ -1,5 +1,6 @@
 {
   "diagnosticMessages": true,
+  "shadowCopy": false,
   "methodDisplay": "classAndMethod",
   "parallelizeAssembly": true,
   "parallelizeTestCollections": true,

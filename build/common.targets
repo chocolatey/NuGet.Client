@@ -156,40 +156,6 @@
 
   <!--
     ============================================================
-    PackProjects
-    This must be called after building. The dependency on build does
-    not exist to improve perf.
-    ============================================================
-  -->
-  <Target Name="PackProjects" Condition=" '$(PackProject)' == 'true' ">
-    <Message Text="Packing $(ProjectName)" Importance="high" />
-
-    <!-- Run pack on the project -->
-    <MSBuild
-      Projects="$(MSBuildProjectFullPath)"
-      Targets="Pack"
-      Properties="Configuration=$(Configuration);
-                  PackageOutputPath=$(NupkgOutputDirectory);
-                  IncludeSymbols=true;
-                  NoBuild=true;">
-    </MSBuild>
-  </Target>
-
-  <!--
-    ============================================================
-    _IsProjectNeedsPack
-    Verify if the project needs to be packed.
-    ============================================================
-  -->
-  <Target Name="_IsProjectNeedsPack" Returns="@(PackProjects)">
-    <ItemGroup Condition="'$(PackProject)' == 'true'">
-      <PackProjects Include="$(MSBuildProjectFullPath)">
-      </PackProjects>
-    </ItemGroup>
-  </Target>
-
-  <!--
-    ============================================================
     GetSymbolsToIndex - gets the list of DLLs,EXEs and PDBs that
     need to be indexed on the symbol server
     ============================================================

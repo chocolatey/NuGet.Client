@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <!-- Imported by the SDK before its own settings. The projects here use
+       <Project Sdk="..."> so that Chocolatey.Cake.Recipe can parse them. -->
+  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), 'NuGet.sln'))\build\common.props" />
+</Project>

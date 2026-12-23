@@ -1,281 +1,253 @@
+﻿##########################################################################
+# This is the Cake bootstrapper script for PowerShell.
+# This file was downloaded from https://github.com/cake-build/resources
+# Feel free to change this file to fit your needs.
+##########################################################################
+
 <#
+
 .SYNOPSIS
-Builds NuGet client solutions and creates output artifacts.
+This is a Powershell script to bootstrap a Cake build.
 
+.DESCRIPTION
+This Powershell script will download NuGet if missing, restore NuGet tools (including Cake)
+and execute your Cake build script with the parameters you provide.
+
+.PARAMETER Script
+The build script to execute.
+.PARAMETER Target
+The build script target to run.
 .PARAMETER Configuration
-Build configuration (debug by default)
+The build configuration to use.
+.PARAMETER Verbosity
+Specifies the amount of information to be displayed.
+.PARAMETER ShowDescription
+Shows description about tasks.
+.PARAMETER DryRun
+Performs a dry run.
+.PARAMETER SkipToolPackageRestore
+Skips restoring of packages.
+.PARAMETER ScriptArgs
+Remaining arguments are added here.
 
-.PARAMETER ReleaseLabel
-Release label to use for package and assemblies versioning (zlocal by default)
+.LINK
+https://cakebuild.net
 
-.PARAMETER BuildNumber
-Build number to use for package and assemblies versioning (auto-generated if not provided)
-
-.PARAMETER Fast
-Runs minimal incremental build.
-
-.PARAMETER CI
-Indicates the build script is invoked from CI
-
-.PARAMETER SkipDelaySigning
-Indicates whether to skip delay signing.  By default assemblies will be delay signed.
-
-.EXAMPLE
-.\build.ps1
-To run full clean build, e.g after switching branches
-
-.EXAMPLE
-.\build.ps1 -f
-Fast incremental build
-
-.EXAMPLE
-.\build.ps1 -v -ea Stop
-To troubleshoot build issues
 #>
+
 [CmdletBinding()]
-param (
-    [ValidateSet('debug', 'release')]
-    [Alias('c')]
+Param(
+    [string]$Script = "recipe.cake",
+    [string]$Target,
     [string]$Configuration,
-    [ValidatePattern('^(alpha|beta|final|preview|pr|rc|release|rtm|xprivate|zlocal)([0-9]*)$')]
-    [Alias('l')]
-    [string]$ReleaseLabel = 'zlocal',
-    [Alias('n')]
-    [int]$BuildNumber,
-    [Alias('d')]
-    [string]$BuildDate = (Get-Date -Format "yyyyMMdd"),
-    [Alias('su')]
-    [switch]$SkipUnitTest,
-    [Alias('f')]
-    [switch]$Fast,
-    [switch]$CI,
-    [switch]$SkipDelaySigning,
-    [switch]$Binlog,
-    [switch]$IncludeApex,
-    ##################################
-    # Chocolatey Specific Modification
-    ##################################
-    [switch]$ChocolateyBuild
+    [ValidateSet("Quiet", "Minimal", "Normal", "Verbose", "Diagnostic")]
+    [string]$Verbosity,
+    [switch]$ShowDescription,
+    [Alias("WhatIf", "Noop")]
+    [switch]$DryRun,
+    [switch]$SkipToolPackageRestore,
+    [Parameter(Position = 0, Mandatory = $false, ValueFromRemainingArguments = $true)]
+    [string[]]$ScriptArgs
 )
 
-. "$PSScriptRoot\build\common.ps1"
-
-If (-Not $SkipDelaySigning)
-{
-    & "$PSScriptRoot\scripts\utils\DisableStrongNameVerification.ps1" -skipNoOpMessage
+# Attempt to set highest encryption available for SecurityProtocol.
+# PowerShell will not set this by default (until maybe .NET 4.6.x). This
+# will typically produce a message for PowerShell v2 (just an info
+# message though)
+try {
+    # Set TLS 1.2 (3072), then TLS 1.1 (768), then TLS 1.0 (192), finally SSL 3.0 (48)
+    # Use integers because the enumeration values for TLS 1.2 and TLS 1.1 won't
+    # exist in .NET 4.0, even though they are addressable if .NET 4.5+ is
+    # installed (.NET 4.5 is an in-place upgrade).
+    [System.Net.ServicePointManager]::SecurityProtocol = 3072 -bor 768 -bor 192
+}
+catch {
+    Write-Output 'Unable to set PowerShell to use TLS 1.2 and TLS 1.1 due to old .NET Framework installed. If you see underlying connection closed or trust errors, you may need to upgrade to .NET Framework 4.5+ and PowerShell v3'
 }
 
-if (-not $Configuration) {
-    $Configuration = switch ($CI.IsPresent) {
-        $True   { 'Release' } # CI build is Release by default
-        $False  { 'Debug' } # Local builds are Debug by default
+[Reflection.Assembly]::LoadWithPartialName("System.Security") | Out-Null
+function MD5HashFile([string] $filePath) {
+    if ([string]::IsNullOrEmpty($filePath) -or !(Test-Path $filePath -PathType Leaf)) {
+        return $null
+    }
+
+    [System.IO.Stream] $file = $null;
+    [System.Security.Cryptography.MD5] $md5 = $null;
+    try {
+        $md5 = [System.Security.Cryptography.MD5]::Create()
+        $file = [System.IO.File]::OpenRead($filePath)
+        return [System.BitConverter]::ToString($md5.ComputeHash($file))
+    }
+    finally {
+        if ($file -ne $null) {
+            $file.Dispose()
+        }
     }
 }
 
-Write-Host ("`r`n" * 3)
-Trace-Log ('=' * 60)
-
-$startTime = [DateTime]::UtcNow
-Trace-Log "Build started at $startTime"
-
-Test-BuildEnvironment -CI:$CI
-
-$BuildErrors = @()
-
-Invoke-BuildStep 'Cleaning artifacts' {
-    Clear-Artifacts
-    Clear-Nupkgs
-} `
--skip:$Fast `
--ev +BuildErrors
-
-if ($SkipUnitTest) {
-    $VSTarget = "BuildVS;Pack";
-    $VSMessage = "Running Build"
-}
-else {
-    $VSTarget = "RunVS";
-    $VSMessage = "Running Build, Pack, Core unit tests, and Unit tests";
+function GetProxyEnabledWebClient {
+    $wc = New-Object System.Net.WebClient
+    $proxy = [System.Net.WebRequest]::GetSystemWebProxy()
+    $proxy.Credentials = [System.Net.CredentialCache]::DefaultCredentials
+    $wc.Proxy = $proxy
+    return $wc
 }
 
-$MSBuildExe = Get-MSBuildExe
+Write-Host "Preparing to run build script..."
 
-Invoke-BuildStep 'Running Restore' {
-    # Restore
-    $restoreArgs = "build\build.proj", "/t:EnsurePackageReferenceVersionsInSolution", "/p:Configuration=$Configuration"
-    if ($Binlog)
-    {
-        $restoreArgs += "-bl:msbuild.ensurepr.binlog"
-    }
-
-    Trace-Log ". `"$MSBuildExe`" $restoreArgs"
-    & $MSBuildExe @restoreArgs
-
-    ########################################
-    # Start Chocolatey Specific Modification
-    ########################################
-    $restoreArgs = "build\build.proj", "/t:RestoreVS", "/p:Configuration=$Configuration", "/p:ReleaseLabel=$ReleaseLabel", "/p:IncludeApex=$IncludeApex", "/p:ChocolateyBuild=$ChocolateyBuild", "/v:m", "/m"
-    ########################################
-    # End Chocolatey Specific Modification
-    ########################################
-
-    if ($BuildNumber)
-    {
-        $restoreArgs += "/p:BuildNumber=$BuildNumber"
-    }
-
-    if ($BuildDate)
-    {
-        $restoreArgs += "/p:BuildDate=$BuildDate"
-    }
-
-    if ($Binlog)
-    {
-        $restoreArgs += "-bl:msbuild.restore.binlog"
-    }
-
-    Trace-Log ". `"$MSBuildExe`" $restoreArgs"
-    & $MSBuildExe @restoreArgs
-
-    if (-not $?)
-    {
-        Write-Error "Failed - Running Restore"
-        exit 1
-    }
-} `
--ev +BuildErrors
-
-
-Invoke-BuildStep $VSMessage {
-
-    ########################################
-    # Start Chocolatey Specific Modification
-    ########################################
-    $buildArgs = 'build\build.proj', "/t:$VSTarget", "/p:Configuration=$Configuration", "/p:ReleaseLabel=$ReleaseLabel", "/p:IncludeApex=$IncludeApex", "/p:ChocolateyBuild=$ChocolateyBuild", '/v:m', '/m'
-    ########################################
-    # End Chocolatey Specific Modification
-    ########################################
-
-    if ($BuildNumber)
-    {
-        $buildArgs += "/p:BuildNumber=$BuildNumber"
-    }
-
-    if ($BuildDate)
-    {
-        $buildArgs += "/p:BuildDate=$BuildDate"
-    }
-
-    If ($SkipDelaySigning)
-    {
-        $buildArgs += "/p:MS_PFX_PATH="
-        $buildArgs += "/p:NUGET_PFX_PATH="
-    }
-
-    if ($Binlog)
-    {
-        $buildArgs += "-bl:msbuild.build.binlog"
-    }
-
-    # Build and (If not $SkipUnitTest) Pack, Core unit tests, and Unit tests for VS
-    Trace-Log ". `"$MSBuildExe`" $buildArgs"
-    & $MSBuildExe @buildArgs
-
-    if (-not $?)
-    {
-        Write-Error "Failed - $VSMessage"
-        exit 1
-    }
-} `
--ev +BuildErrors
-
-Invoke-BuildStep 'Running Restore RTM' {
-
-    # Restore for VS
-    ########################################
-    # Start Chocolatey Specific Modification
-    ########################################
-    $restoreArgs = "build\build.proj", "/t:RestoreVS", "/p:Configuration=$Configuration", "/p:BuildRTM=true", "/p:ReleaseLabel=$ReleaseLabel", "/p:ExcludeTestProjects=true", "/p:ChocolateyBuild=$ChocolateyBuild", "/v:m", "/m"
-    ########################################
-    # End Chocolatey Specific Modification
-    ########################################
-
-    if ($BuildNumber)
-    {
-        $restoreArgs += "/p:BuildNumber=$BuildNumber"
-    }
-
-    if ($BuildDate)
-    {
-        $restoreArgs += "/p:BuildDate=$BuildDate"
-    }
-
-    if ($Binlog)
-    {
-        $restoreArgs += "-bl:msbuild.restore.binlog"
-    }
-
-    Trace-Log ". `"$MSBuildExe`" $restoreArgs"
-    & $MSBuildExe @restoreArgs
-
-    if (-not $?)
-    {
-        Write-Error "Restore failed!"
-        exit 1
-    }
-} `
--skip:(-not $CI)`
--ev +BuildErrors
-
-
-Invoke-BuildStep 'Packing RTM' {
-
-    # Build and (If not $SkipUnitTest) Pack, Core unit tests, and Unit tests for VS
-    ########################################
-    # Start Chocolatey Specific Modification
-    ########################################
-    $packArgs = "build\build.proj", "/t:BuildVS`;Pack", "/p:Configuration=$Configuration", "/p:BuildRTM=true", "/p:ReleaseLabel=$ReleaseLabel", "/p:ExcludeTestProjects=true", "/p:ChocolateyBuild=$ChocolateyBuild", "/v:m", "/m"
-    ########################################
-    # End Chocolatey Specific Modification
-    ########################################
-
-    if ($BuildNumber)
-    {
-        $packArgs += "/p:BuildNumber=$BuildNumber"
-    }
-
-    if ($BuildDate)
-    {
-        $packArgs += "/p:BuildDate=$BuildDate"
-    }
-
-    if ($Binlog)
-    {
-        $packArgs += "-bl:msbuild.pack.binlog"
-    }
-
-    Trace-Log ". `"$MSBuildExe`" $packArgs"
-    & $MSBuildExe @packArgs
-
-    if (-not $?)
-    {
-        Write-Error "Packing RTM build failed!"
-        exit 1
-    }
-} `
--skip:(-not $CI)`
--ev +BuildErrors
-
-## Calculating Build time
-$endTime = [DateTime]::UtcNow
-Trace-Log "Build #$BuildNumber ended at $endTime"
-Trace-Log "Time elapsed $(Format-ElapsedTime ($endTime - $startTime))"
-
-Trace-Log ('=' * 60)
-
-if ($BuildErrors) {
-    $ErrorLines = $BuildErrors | %{ ">>> $($_.Exception.Message)" }
-    Write-Error "Build's completed with $($BuildErrors.Count) error(s):`r`n$($ErrorLines -join "`r`n")" -ErrorAction Stop
+if (!$PSScriptRoot) {
+    $PSScriptRoot = Split-Path $MyInvocation.MyCommand.Path -Parent
 }
 
-Write-Host ("`r`n" * 3)
+$TOOLS_DIR = Join-Path $PSScriptRoot "tools"
+$ADDINS_DIR = Join-Path $TOOLS_DIR "Addins"
+$MODULES_DIR = Join-Path $TOOLS_DIR "Modules"
+$NUGET_EXE = Join-Path $TOOLS_DIR "nuget.exe"
+$CAKE_EXE = Join-Path $TOOLS_DIR "Cake/Cake.exe"
+$NUGET_URL = "https://dist.nuget.org/win-x86-commandline/latest/nuget.exe"
+$PACKAGES_CONFIG = Join-Path $TOOLS_DIR "packages.config"
+$PACKAGES_CONFIG_MD5 = Join-Path $TOOLS_DIR "packages.config.md5sum"
+$ADDINS_PACKAGES_CONFIG = Join-Path $ADDINS_DIR "packages.config"
+$MODULES_PACKAGES_CONFIG = Join-Path $MODULES_DIR "packages.config"
+
+# Make sure tools folder exists
+if ((Test-Path $PSScriptRoot) -and !(Test-Path $TOOLS_DIR)) {
+    Write-Verbose -Message "Creating tools directory..."
+    New-Item -Path $TOOLS_DIR -Type directory | Out-Null
+}
+
+# Make sure that packages.config exist.
+if (!(Test-Path $PACKAGES_CONFIG)) {
+    Write-Verbose -Message "Downloading packages.config..."
+    try {
+        $wc = GetProxyEnabledWebClient
+        $wc.DownloadFile("https://cakebuild.net/download/bootstrapper/packages", $PACKAGES_CONFIG)
+    }
+    catch {
+        Throw "Could not download packages.config."
+    }
+}
+
+# Try find NuGet.exe in path if not exists
+if (!(Test-Path $NUGET_EXE)) {
+    Write-Verbose -Message "Trying to find nuget.exe in PATH..."
+    $existingPaths = $Env:Path -Split ';' | Where-Object { (![string]::IsNullOrEmpty($_)) -and (Test-Path $_ -PathType Container) }
+    $NUGET_EXE_IN_PATH = Get-ChildItem -Path $existingPaths -Filter "nuget.exe" | Select-Object -First 1
+    if ($NUGET_EXE_IN_PATH -ne $null -and (Test-Path $NUGET_EXE_IN_PATH.FullName)) {
+        Write-Verbose -Message "Found in PATH at $($NUGET_EXE_IN_PATH.FullName)."
+        $NUGET_EXE = $NUGET_EXE_IN_PATH.FullName
+    }
+}
+
+# Try download NuGet.exe if not exists
+if (!(Test-Path $NUGET_EXE)) {
+    Write-Verbose -Message "Downloading NuGet.exe..."
+    try {
+        $wc = GetProxyEnabledWebClient
+        $wc.DownloadFile($NUGET_URL, $NUGET_EXE)
+    }
+    catch {
+        Throw "Could not download NuGet.exe."
+    }
+}
+
+# Save nuget.exe path to environment to be available to child processed
+$ENV:NUGET_EXE = $NUGET_EXE
+
+# Restore tools from NuGet?
+if (-Not $SkipToolPackageRestore.IsPresent) {
+    Push-Location
+    Set-Location $TOOLS_DIR
+
+    # Check for changes in packages.config and remove installed tools if true.
+    [string] $md5Hash = MD5HashFile($PACKAGES_CONFIG)
+    if ((!(Test-Path $PACKAGES_CONFIG_MD5)) -Or
+      ($md5Hash -ne (Get-Content $PACKAGES_CONFIG_MD5 ))) {
+        Write-Verbose -Message "Missing or changed package.config hash..."
+        Get-ChildItem -Exclude packages.config, nuget.exe, Cake.Bakery |
+            Remove-Item -Recurse
+    }
+
+    Write-Verbose -Message "Restoring tools from NuGet..."
+    $NuGetOutput = Invoke-Expression "&`"$NUGET_EXE`" install -ExcludeVersion -OutputDirectory `"$TOOLS_DIR`""
+
+    if ($LASTEXITCODE -ne 0) {
+        Throw "An error occurred while restoring NuGet tools."
+    }
+    else {
+        $md5Hash | Out-File $PACKAGES_CONFIG_MD5 -Encoding "ASCII"
+    }
+    Write-Verbose -Message ($NuGetOutput | Out-String)
+
+    Pop-Location
+}
+
+# Restore addins from NuGet
+if (Test-Path $ADDINS_PACKAGES_CONFIG) {
+    Push-Location
+    Set-Location $ADDINS_DIR
+
+    Write-Verbose -Message "Restoring addins from NuGet..."
+    $NuGetOutput = Invoke-Expression "&`"$NUGET_EXE`" install -ExcludeVersion -OutputDirectory `"$ADDINS_DIR`""
+
+    if ($LASTEXITCODE -ne 0) {
+        Throw "An error occurred while restoring NuGet addins."
+    }
+
+    Write-Verbose -Message ($NuGetOutput | Out-String)
+
+    Pop-Location
+}
+
+# Restore modules from NuGet
+if (Test-Path $MODULES_PACKAGES_CONFIG) {
+    Push-Location
+    Set-Location $MODULES_DIR
+
+    Write-Verbose -Message "Restoring modules from NuGet..."
+    $NuGetOutput = Invoke-Expression "&`"$NUGET_EXE`" install -ExcludeVersion -OutputDirectory `"$MODULES_DIR`""
+
+    if ($LASTEXITCODE -ne 0) {
+        Throw "An error occurred while restoring NuGet modules."
+    }
+
+    Write-Verbose -Message ($NuGetOutput | Out-String)
+
+    Pop-Location
+}
+
+# Make sure that Cake has been installed.
+if (!(Test-Path $CAKE_EXE)) {
+    Throw "Could not find Cake.exe at $CAKE_EXE"
+}
+
+
+
+# Build Cake arguments
+$cakeArguments = @("$Script");
+if ($Target) {
+    $cakeArguments += "-target=$Target"
+}
+if ($Configuration) {
+    $cakeArguments += "-configuration=$Configuration"
+}
+if ($Verbosity) {
+    $cakeArguments += "-verbosity=$Verbosity"
+}
+if ($ShowDescription) {
+    $cakeArguments += "-showdescription"
+}
+if ($DryRun) {
+    $cakeArguments += "-dryrun"
+}
+$cakeArguments += $ScriptArgs
+
+# Start Cake
+Write-Host "Running build script..."
+
+& "$CAKE_EXE" ./recipe.cake --bootstrap
+if ($LASTEXITCODE -eq 0) {
+    & "$CAKE_EXE" $cakeArguments
+}
+
+exit $LASTEXITCODE

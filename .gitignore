@@ -196,3 +196,9 @@ launchSettings.json
 
 # Image manifests are generated at build-time for VSIX
 *.imagemanifest
+
+# Chocolatey.Cake.Recipe
+tools/**
+!tools/packages.config
+BuildArtifacts/
+code_drop/
