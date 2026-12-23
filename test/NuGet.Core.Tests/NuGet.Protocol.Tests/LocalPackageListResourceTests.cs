@@ -147,7 +147,14 @@ namespace NuGet.Protocol.Tests
             Assert.Equal(mock._searchTerm, mock._actualSearchTerm);
             Assert.True(0 == mock._actualSkip);
             Assert.True(int.MaxValue == mock._actualTake);
-            Assert.True(mock._searchFilter.OrderBy == SearchOrderBy.Id);
+            //////////////////////////////////////////////////////////
+            // Start - Chocolatey Specific Modification
+            //////////////////////////////////////////////////////////
+            var expectedOrder = mock._allVersions ? SearchOrderBy.Version : SearchOrderBy.Id;
+            Assert.Equal<SearchOrderBy?>(expectedOrder, mock._searchFilter.OrderBy);
+            //////////////////////////////////////////////////////////
+            // End - Chocolatey Specific Modification
+            //////////////////////////////////////////////////////////
             if (mock._allVersions)
             {
                 Assert.True(mock._searchFilter.Filter == null);

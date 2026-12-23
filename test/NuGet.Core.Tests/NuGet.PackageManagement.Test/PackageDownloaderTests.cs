@@ -202,6 +202,12 @@ namespace NuGet.PackageManagement
                         It.IsAny<CancellationToken>()))
                     .ReturnsAsync(new Tuple<bool, INuGetResource>(true, Mock.Of<DownloadResource>()));
 
+                // The library calls this overload when resolving resources.
+                resourceProvider.Setup(x => x.TryCreate(
+                        It.IsNotNull<SourceRepository>(),
+                        It.IsAny<SourceCacheContext>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(new Tuple<bool, INuGetResource>(true, Mock.Of<DownloadResource>()));
+
                 var sourceRepository = new SourceRepository(
                     test.SourceRepository.PackageSource,
                     new[] { resourceProvider.Object });
@@ -492,6 +498,12 @@ namespace NuGet.PackageManagement
                         It.IsAny<CancellationToken>()))
                     .Throws(new OperationCanceledException());
 
+                // The library calls this overload when resolving resources.
+                resourceProvider.Setup(x => x.TryCreate(
+                        It.IsNotNull<SourceRepository>(),
+                        It.IsAny<SourceCacheContext>(), It.IsAny<CancellationToken>()))
+                    .Throws(new OperationCanceledException());
+
                 var sourceRepositories = new[]
                 {
                     new SourceRepository(test.SourceRepository.PackageSource, new[] { resourceProvider.Object })
@@ -539,6 +551,12 @@ namespace NuGet.PackageManagement
                 resourceProvider.Setup(x => x.TryCreate(
                         It.IsNotNull<SourceRepository>(),
                         It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(new Tuple<bool, INuGetResource>(true, resource.Object));
+
+                // The library calls this overload when resolving resources.
+                resourceProvider.Setup(x => x.TryCreate(
+                        It.IsNotNull<SourceRepository>(),
+                        It.IsAny<SourceCacheContext>(), It.IsAny<CancellationToken>()))
                     .ReturnsAsync(new Tuple<bool, INuGetResource>(true, resource.Object));
 
                 var sourceRepository = new SourceRepository(
