@@ -7,6 +7,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using NuGet.Test.Utility;
+using Test.Utility.Signing;
 using Xunit;
 
 namespace NuGet.Configuration.Test
@@ -147,7 +148,7 @@ namespace NuGet.Configuration.Test
 
             private X509Certificate2 GetCertificate()
             {
-                return new X509Certificate2(CreateCertificate(), CertificatePassword);
+                return SigningTestUtility.ImportCertificate(CreateCertificate(), CertificatePassword);
             }
 
             private void RemoveCertificateFromStorage()

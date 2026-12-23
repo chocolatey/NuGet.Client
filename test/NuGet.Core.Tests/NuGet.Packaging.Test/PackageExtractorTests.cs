@@ -3316,7 +3316,15 @@ namespace NuGet.Packaging.Test
 
                     // Assert that no footprint is left
                     Directory.Exists(packageInstallPath).Should().BeFalse();
-                    Directory.Exists(packageInstallDirectory.FullName).Should().BeFalse();
+                    //////////////////////////////////////////////////////////
+                    // Start - Chocolatey Specific Modification
+                    //////////////////////////////////////////////////////////
+                    // The lock file is held in the package ID folder during cleanup,
+                    // so an empty folder is left behind.
+                    Directory.EnumerateFileSystemEntries(packageInstallDirectory.FullName).Should().BeEmpty();
+                    //////////////////////////////////////////////////////////
+                    // End - Chocolatey Specific Modification
+                    //////////////////////////////////////////////////////////
                     File.Exists(Path.Combine(resolver.GetInstallPath(identity.Id, identity.Version), "lib", "net45", "a.dll")).Should().BeFalse();
                 }
             }
@@ -3584,7 +3592,15 @@ namespace NuGet.Packaging.Test
 
                     // Assert that no footprint is left
                     Directory.Exists(packageInstallPath).Should().BeFalse();
-                    Directory.Exists(packageInstallDirectory.FullName).Should().BeFalse();
+                    //////////////////////////////////////////////////////////
+                    // Start - Chocolatey Specific Modification
+                    //////////////////////////////////////////////////////////
+                    // The lock file is held in the package ID folder during cleanup,
+                    // so an empty folder is left behind.
+                    Directory.EnumerateFileSystemEntries(packageInstallDirectory.FullName).Should().BeEmpty();
+                    //////////////////////////////////////////////////////////
+                    // End - Chocolatey Specific Modification
+                    //////////////////////////////////////////////////////////
                     File.Exists(Path.Combine(resolver.GetInstallPath(identity.Id, identity.Version), "lib", "net45", "a.dll"))
                         .Should()
                         .BeFalse();

@@ -28,6 +28,9 @@ namespace NuGet.Protocol.Tests
             responses.Add(serviceAddress + "FindPackagesById()?id='WindowsAzure.Storage'&semVerLevel=2.0.0",
                  ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.WindowsAzureStorageFindPackagesById.xml", GetType()));
             responses.Add(serviceAddress, string.Empty);
+            // Declare FindPackagesById support, otherwise Packages() is queried instead.
+            responses.Add(serviceAddress + "$metadata",
+                ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.MetadataFF.xml", GetType()));
 
             var repo = StaticHttpHandler.CreateSource(serviceAddress, Repository.Provider.GetCoreV3(), responses);
 
@@ -79,6 +82,9 @@ namespace NuGet.Protocol.Tests
             responses.Add(serviceAddress + "FindPackagesById()?id='afine'&semVerLevel=2.0.0",
                 ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.FindPackagesByIdWithDuplicateBesidesVersion.xml", GetType()));
             responses.Add(serviceAddress, string.Empty);
+            // Declare FindPackagesById support, otherwise Packages() is queried instead.
+            responses.Add(serviceAddress + "$metadata",
+                ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.MetadataFF.xml", GetType()));
 
             var repo = StaticHttpHandler.CreateSource(serviceAddress, Repository.Provider.GetCoreV3(), responses);
 
@@ -104,6 +110,9 @@ namespace NuGet.Protocol.Tests
             responses.Add(serviceAddress + "FindPackagesById()?id='not-found'&semVerLevel=2.0.0",
                  ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.NotFoundFindPackagesById.xml", GetType()));
             responses.Add(serviceAddress, string.Empty);
+            // Declare FindPackagesById support, otherwise Packages() is queried instead.
+            responses.Add(serviceAddress + "$metadata",
+                ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.MetadataFF.xml", GetType()));
 
             var repo = StaticHttpHandler.CreateSource(serviceAddress, Repository.Provider.GetCoreV3(), responses);
 
@@ -126,6 +135,9 @@ namespace NuGet.Protocol.Tests
             responses.Add(serviceAddress + "Packages(Id='WindowsAzure.Storage',Version='4.3.2-preview')",
                  ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.WindowsAzureStorageGetPackages.xml", GetType()));
             responses.Add(serviceAddress, string.Empty);
+            // Declare FindPackagesById support, otherwise Packages() is queried instead.
+            responses.Add(serviceAddress + "$metadata",
+                ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.MetadataFF.xml", GetType()));
 
             var repo = StaticHttpHandler.CreateSource(serviceAddress, Repository.Provider.GetCoreV3(), responses);
 
@@ -153,6 +165,9 @@ namespace NuGet.Protocol.Tests
             responses.Add(serviceAddress + "Packages(Id='WindowsAzure.Storage',Version='0.0.0')",
                  ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.NotFoundFindPackagesById.xml", GetType()));
             responses.Add(serviceAddress, string.Empty);
+            // Declare FindPackagesById support, otherwise Packages() is queried instead.
+            responses.Add(serviceAddress + "$metadata",
+                ProtocolUtility.GetResource("NuGet.Protocol.Tests.compiler.resources.MetadataFF.xml", GetType()));
 
             var repo = StaticHttpHandler.CreateSource(serviceAddress, Repository.Provider.GetCoreV3(), responses);
 

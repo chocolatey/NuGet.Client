@@ -29,6 +29,19 @@ namespace Test.Utility
             _throwOperationCancelledException = throwOperationCancelledException;
         }
 
+        //////////////////////////////////////////////////////////
+        // Start - Chocolatey Specific Modification
+        //////////////////////////////////////////////////////////
+
+        public override Task<Tuple<bool, INuGetResource>> TryCreate(SourceRepository source, SourceCacheContext cacheContext, CancellationToken token)
+        {
+            return TryCreate(source, token);
+        }
+
+        //////////////////////////////////////////////////////////
+        // End - Chocolatey Specific Modification
+        //////////////////////////////////////////////////////////
+
         public override Task<Tuple<bool, INuGetResource>> TryCreate(SourceRepository source, CancellationToken token)
         {
             var httpSource = _httpSource ?? new TestHttpSource(source.PackageSource, _responses, string.Empty, _throwOperationCancelledException);

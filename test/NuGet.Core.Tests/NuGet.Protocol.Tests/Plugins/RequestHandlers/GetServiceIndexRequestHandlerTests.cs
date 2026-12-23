@@ -247,6 +247,12 @@ namespace NuGet.Protocol.Plugins.Tests
                         It.IsAny<CancellationToken>()))
                     .ReturnsAsync(new Tuple<bool, INuGetResource>(true, serviceIndexResource));
 
+                // The library calls this overload when resolving resources.
+                serviceIndexResourceProvider.Setup(x => x.TryCreate(
+                        It.IsNotNull<SourceRepository>(),
+                        It.IsAny<SourceCacheContext>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(new Tuple<bool, INuGetResource>(true, serviceIndexResource));
+
                 var sourceRepository = new SourceRepository(
                     packageSource,
                     new INuGetResourceProvider[] { serviceIndexResourceProvider.Object });

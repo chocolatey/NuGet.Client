@@ -6,7 +6,8 @@
     <TargetFrameworks>$(TargetFrameworksExeForSigning)</TargetFrameworks>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <NoWarn Condition=" $(TargetFramework.StartsWith('netcoreapp')) ">$(NoWarn);CS1998</NoWarn>
-    <PackProject>true</PackProject>
+    <!-- Chocolatey Specific Modification: do not produce a package for the test helpers -->
+    <PackProject Condition=" '$(ChocolateyBuild)' != 'true' ">true</PackProject>
     <Shipping>true</Shipping>
     <IsPackable>true</IsPackable>
     <SkipShared>true</SkipShared>
@@ -55,10 +56,6 @@
     <EmbeddedResource Include="compiler\resources\*" />
   </ItemGroup>
 
-  <ItemGroup Condition=" '$(TargetFramework)' == '$(NETFXTargetFramework)' ">
-    <ProjectReference Include="$(NuGetClientsSrcDirectory)NuGet.CommandLine\NuGet.CommandLine.csproj" />
-  </ItemGroup>
-
   <ItemGroup>
     <None Remove="compiler\resources\.signature.p7s" />
     <None Remove="compiler\resources\CentralDirectoryHeaderWithZip64ExtraField.zip" />
@@ -90,11 +87,6 @@
   </ItemGroup>
 
   <ItemGroup Condition=" '$(TargetFramework)' == '$(NETFXTargetFramework)' ">
-    <PackageReference Include="Microsoft.VisualStudio.ProjectSystem" PrivateAssets="All" />
-    <PackageReference Include="Microsoft.VisualStudio.Sdk" />
-  </ItemGroup>
-
-  <ItemGroup Condition=" '$(TargetFramework)' == '$(NETFXTargetFramework)' ">
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.Net.Http" />
@@ -105,12 +97,6 @@
 
   <ItemGroup Condition=" '$(IsCore)' == 'true' ">
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
-  </ItemGroup>
-
-  <!-- Remove files that do not support netcore -->
-  <ItemGroup Condition=" '$(IsCore)' == 'true' ">
-    <Compile Remove="ProjectManagement\TestProjectKProject.cs" />
-    <Compile Remove="Threading\*.cs" />
   </ItemGroup>
 
   <Import Project="$(BuildCommonDirectory)common.targets" />

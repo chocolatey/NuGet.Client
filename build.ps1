@@ -12,13 +12,10 @@ Release label to use for package and assemblies versioning (zlocal by default)
 Build number to use for package and assemblies versioning (auto-generated if not provided)
 
 .PARAMETER Fast
-Runs minimal incremental build. Skips end-to-end packaging step.
+Runs minimal incremental build.
 
 .PARAMETER CI
 Indicates the build script is invoked from CI
-
-.PARAMETER PackageEndToEnd
-Indicates whether to create the end to end package.
 
 .PARAMETER SkipDelaySigning
 Indicates whether to skip delay signing.  By default assemblies will be delay signed.
@@ -52,7 +49,6 @@ param (
     [Alias('f')]
     [switch]$Fast,
     [switch]$CI,
-    [switch]$PackageEndToEnd,
     [switch]$SkipDelaySigning,
     [switch]$Binlog,
     [switch]$IncludeApex,
@@ -192,17 +188,6 @@ Invoke-BuildStep $VSMessage {
     }
 } `
 -ev +BuildErrors
-
-Invoke-BuildStep 'Creating the EndToEnd test package' {
-        param($Configuration)
-        $EndToEndScript = Join-Path $PSScriptRoot scripts\cibuild\CreateEndToEndTestPackage.ps1 -Resolve
-        $OutDir = Join-Path $Artifacts VS15
-        & $EndToEndScript -c $Configuration -out $OutDir
-    } `
-    -args $Configuration `
-    -skip:(-not $PackageEndToEnd) `
-    -ev +BuildErrors
-
 
 Invoke-BuildStep 'Running Restore RTM' {
 

@@ -20,9 +20,6 @@ packages/
 .nuget/nuget.exe
 */.nuget/
 
-# ignore nuget.exe for e2e tests
-test/EndToEnd/nuget.exe
-
 # remove ilmerge log
 mergelog.txt
 
@@ -193,10 +190,6 @@ $RECYCLE.BIN/
 
 artifacts
 launchSettings.json
-
-# include the test packages
-!test/EndToEnd/Packages/**/*
-!test/EndToEnd/ProjectTemplates/**/*.pfx
 
 .idea
 .ionide
