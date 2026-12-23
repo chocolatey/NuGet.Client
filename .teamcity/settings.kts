@@ -48,6 +48,11 @@ object ChocolateyNugetClient : BuildType({
             }
         }
 
+        step {
+            name = "Include Signing Keys"
+            type = "PrepareSigningEnvironment"
+        }
+
         script {
             name = "Call Cake"
             scriptContent = """
