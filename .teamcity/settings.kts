@@ -1,5 +1,5 @@
 import jetbrains.buildServer.configs.kotlin.v2019_2.*
-import jetbrains.buildServer.configs.kotlin.v2019_2.buildSteps.nuGetPublish
+import jetbrains.buildServer.configs.kotlin.v2019_2.buildSteps.script
 import jetbrains.buildServer.configs.kotlin.v2019_2.buildSteps.powerShell
 import jetbrains.buildServer.configs.kotlin.v2019_2.triggers.vcs
 import jetbrains.buildServer.configs.kotlin.v2019_2.buildFeatures.pullRequests
@@ -14,13 +14,14 @@ object ChocolateyNugetClient : BuildType({
     templates(AbsoluteId("SlackNotificationTemplate"))
 
     artifactRules = """
-        +:artifacts/nupkgs/*.nupkg
-        -:artifacts/nupkgs/*.symbols.nupkg
-        -:artifacts/nupkgs/*-beta.nupkg
-        -:artifacts/nupkgs/*-alpha.nupkg
-        -:artifacts/nupkgs/*-rc.nupkg
-        -:artifacts/nugkgs/*-rtm*.nupkg
     """.trimIndent()
+
+    params {
+        param("env.vcsroot.branch", "%vcsroot.branch%")
+        param("env.Git_Branch", "%teamcity.build.vcs.branch.NugetClient_NugetClientVcsRoot%")
+        param("teamcity.git.fetchAllHeads", "true")
+        password("env.GITHUB_PAT", "%system.GitHubPAT%", display = ParameterDisplay.HIDDEN, readOnly = true)
+    }
 
     vcs {
         root(DslContext.settingsRoot)
@@ -47,50 +48,11 @@ object ChocolateyNugetClient : BuildType({
             }
         }
 
-        powerShell {
-            name = "Configure .NET and other dependencies"
-            scriptMode = file {
-                path = "configure.ps1"
-            }
-        }
-
-        powerShell {
-            name = "Build"
-            scriptMode = script {
-                content = """
-                    ${'$'}branchName = '%teamcity.build.branch%'
-
-                    if ( ${'$'}branchName -eq 'develop' ) { ${'$'}releaseLabel = 'alpha' }
-                    elseif ( ${'$'}branchName -eq 'master' ) { ${'$'}releaseLabel = 'rc' }
-                    elseif ( ${'$'}branchName.StartsWith('release') ) { ${'$'}releaseLabel = 'beta' }
-                    elseif ( ${'$'}branchName.StartsWith('hotfix') ) { ${'$'}releaseLabel = 'beta' }
-                    elseif ( ${'$'}branchName.StartsWith('tags') ) { ${'$'}releaseLabel = 'rtm' }
-                    elseif ( ${'$'}branchName.StartsWith('proj') ) { ${'$'}releaseLabel = 'alpha' }
-                    elseif ( ${'$'}branchName.StartsWith('bugfix') ) { ${'$'}releaseLabel = 'beta' }
-                    elseif ( ${'$'}branchName.StartsWith('pull') ) { ${'$'}releaseLabel = 'pr' }
-
-                    .\build.ps1 -CI -ChocolateyBuild -BuildNumber %build.counter% -ReleaseLabel ${'$'}releaseLabel -BuildDate (Get-Date -Format "yyyyMMdd")
-
-                    exit ${'$'}LastExitCode
-                """.trimIndent()
-            }
-        }
-
-        powerShell {
-            conditions {
-                doesNotContain("teamcity.build.branch", "pull")
-                doesNotContain("teamcity.build.branch", "feature")
-            }
-            name = "Publish NuGet Packages"
-            scriptMode = script {
-                content = """
-                    ${'$'}files=Get-ChildItem "artifacts/nupkgs" | Where-Object {${'$'}_.Name -like "*.nupkg" -and ${'$'}_.Name -notlike "*symbols*" -and ${'$'}_.Name -notlike "*-beta.nupkg" -and ${'$'}_.Name -notlike "*-alpha.nupkg" -and ${'$'}_.Name -notlike "*-rc.nupkg" -and ${'$'}_.Name -notlike "*-rtm-*" -and ${'$'}_.Name -notlike "*-rc-*" -and ${'$'}_.Name -notlike "*-pr.nupkg" -and ${'$'}_.Name -notlike "*-pr-*"}
-
-                    foreach (${'$'}file in ${'$'}files) {
-                      NuGet push -Source '%env.NUGETDEVPUSH_SOURCE%' -ApiKey '%env.NUGETDEVPUSH_API_KEY%' "${'$'}(${'$'}file.FullName)"
-                    }
-                """.trimIndent()
-            }
+        script {
+            name = "Call Cake"
+            scriptContent = """
+                build.official.bat --verbosity=diagnostic --target=CI --testExecutionType=unit
+            """.trimIndent()
         }
     }
 
