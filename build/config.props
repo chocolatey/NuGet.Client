@@ -19,7 +19,6 @@
 
     <!-- ** Change for each new preview/rc -->
     <!-- Check the VS schedule and manually enter a preview number here that makes sense. -->
-    <ReleaseLabel Condition=" '$(ReleaseLabel)' == '' ">rc</ReleaseLabel>
 
     <IsEscrowMode>true</IsEscrowMode>
 
@@ -73,7 +72,7 @@
     <!-- //////////////////////////////////////////////////////////
          // End - Chocolatey Specific Modification
          ////////////////////////////////////////////////////////// -->
-    <Copyright>&#169; Microsoft Corporation. All rights reserved.</Copyright>
+    <Copyright>Copyright &#169; Chocolatey Software, Inc. Copyright &#169; Microsoft Corporation. All rights reserved.</Copyright>
     <Serviceable>true</Serviceable>
     <!-- //////////////////////////////////////////////////////////
          // Start - Chocolatey Specific Modification

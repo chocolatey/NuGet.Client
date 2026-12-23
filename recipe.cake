@@ -29,7 +29,7 @@ BuildParameters.SetParameters(
     repositoryName: "NuGet.Client",
     productName: "Chocolatey NuGet Client Libraries",
     productDescription: "Chocolatey NuGet client library.",
-    productCopyright: "Copyright (c) Microsoft Corporation. All rights reserved.",
+    productCopyright: string.Format("Copyright © 2023 - {0} Chocolatey Software, Inc. Copyright © Microsoft Corporation. All rights reserved.", DateTime.Now.Year),
     testDirectoryPath: "./test",
     // Not every test project ends in ".Tests", so match them by folder.
     unitTestAssemblyProjectPattern: "/NuGet.Core.Tests/**/*.csproj",

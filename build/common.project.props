@@ -93,55 +93,33 @@
   <PropertyGroup>
   </PropertyGroup>
 
-  <PropertyGroup Condition=" '$(PreReleaseVersion)' == '' ">
-    <PreReleaseVersion>32767</PreReleaseVersion>
-  </PropertyGroup>
-
-  <!--Setting the Pre-release/Build meta-data from CI if Version is set-->
-  <PropertyGroup Condition="'$(BuildNumber)' != ''">
-    <PreReleaseVersion>$(BuildNumber)</PreReleaseVersion>
-  </PropertyGroup>
-
-  <!--Setting the product information for Beta builds-->
-  <Choose>
-    <When Condition="'$(BuildRTM)' != 'true' AND '$(PreReleaseVersion)' != '' AND '$(PreReleaseVersion)' != '0' AND '$(BuildDate)' != '' AND '$(BuildDate)' != '0' ">
-      <PropertyGroup>
-        <PreReleaseInformationVersion>-$(ReleaseLabel)-$(BuildDate)-$(PreReleaseVersion)</PreReleaseInformationVersion>
-      </PropertyGroup>
-    </When>
-    <!-- If we aren't excluding the build number, use the release label and the build number. -->
-    <When Condition="'$(BuildRTM)' != 'true' AND '$(PreReleaseVersion)' != '' AND '$(PreReleaseVersion)' != '0' ">
-      <PropertyGroup>
-        <PreReleaseInformationVersion>-$(ReleaseLabel)-$(PreReleaseVersion)</PreReleaseInformationVersion>
-      </PropertyGroup>
-    </When>
-    <!-- If we are excluding the build number, show the release label unless we are RTM. -->
-    <When Condition="'$(ReleaseLabel)' != 'rtm' AND '$(ReleaseLabel)' != 'svc' AND '$(ReleaseLabel)' != 'rc' ">
-      <PropertyGroup>
-        <PreReleaseInformationVersion>-$(ReleaseLabel)</PreReleaseInformationVersion>
-      </PropertyGroup>
-    </When>
-  </Choose>
-
-  <PropertyGroup Condition=" '$(Version)' == '' ">
-    <Version>$(SemanticVersion)$(PreReleaseInformationVersion)</Version>
+  <!-- Chocolatey.Cake.Recipe passes the versions in from GitVersion. These are for other builds. -->
+  <PropertyGroup>
+    <Version Condition=" '$(Version)' == '' ">$(SemanticVersion)</Version>
+    <AssemblyVersion Condition=" '$(AssemblyVersion)' == '' ">$(SemanticVersion).0</AssemblyVersion>
+    <FileVersion Condition=" '$(FileVersion)' == '' ">$(SemanticVersion).0</FileVersion>
+    <!-- The recipe's value, in the same form as other Chocolatey products, already names the commit -->
+    <InformationalVersion Condition=" '$(AssemblyInformationalVersion)' != '' ">$(AssemblyInformationalVersion)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion Condition=" '$(AssemblyInformationalVersion)' != '' ">false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition=" '$(IsNetCoreProject)' == 'true' ">
     <!-- Assembly attributes for net core projects -->
-    <AssemblyVersion>$(SemanticVersion).$(PreReleaseVersion)</AssemblyVersion>
-    <FileVersion>$(SemanticVersion).$(PreReleaseVersion)</FileVersion>
-    <InformationalVersion Condition="'$(BUILD_SOURCEVERSION)' == ''">$(SemanticVersion)$(PreReleaseInformationVersion)</InformationalVersion>
-    <InformationalVersion Condition="'$(BUILD_SOURCEVERSION)' != ''">$(SemanticVersion)$(PreReleaseInformationVersion)+$(BUILD_SOURCEVERSION)</InformationalVersion>
     <Company>Microsoft Corporation</Company>
-    <Product>NuGet</Product>
-    <Copyright>&#169; Microsoft Corporation. All rights reserved.</Copyright>
+    <Product>Chocolatey NuGet Client Libraries</Product>
     <NeutralLanguage>en-US</NeutralLanguage>
 
     <SchemaVersion>2.0</SchemaVersion>
     <TypeScriptCompileBlocked>True</TypeScriptCompileBlocked>
     <ProduceOutputsOnBuild>True</ProduceOutputsOnBuild>
   </PropertyGroup>
+
+  <!-- The SDK has no property for the trademark -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyTrademarkAttribute">
+      <_Parameter1>Chocolatey - Chocolatey Software, Inc.</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
 
   <!-- Add symbols to the dll for test dlls -->
   <PropertyGroup Condition=" '$(TestProject)' == 'true' ">
