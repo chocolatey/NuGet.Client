@@ -608,7 +608,10 @@ namespace NuGet.Protocol
         {
             var cacheFileExtension = Path.GetExtension(cacheFile);
             var cacheFileName = Path.GetFileNameWithoutExtension(cacheFile);
-            var cacheFileDirectoryName = cacheFile.Substring(0, cacheFile.LastIndexOf(Path.DirectorySeparatorChar));
+            // The cache file has no directory when the temporary folder is empty,
+            // as it is for NullSourceCacheContext.
+            var separatorIndex = cacheFile.LastIndexOf(Path.DirectorySeparatorChar);
+            var cacheFileDirectoryName = separatorIndex < 0 ? string.Empty : cacheFile.Substring(0, separatorIndex);
 
             return Path.Combine(cacheFileDirectoryName, CachingUtility.ComputeHash(cacheFileName) + cacheFileExtension);
         }
